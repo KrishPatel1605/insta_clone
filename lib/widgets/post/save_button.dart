@@ -1,9 +1,6 @@
-// lib/widgets/post/save_button.dart
-
 import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 
-/// Bookmark icon that plays a scale burst on every toggle (save and unsave).
 class SaveButton extends StatefulWidget {
   final bool isSaved;
   final VoidCallback onTap;
@@ -43,7 +40,6 @@ class _SaveButtonState extends State<SaveButton>
   @override
   void didUpdateWidget(SaveButton old) {
     super.didUpdateWidget(old);
-    // Animate on both save and unsave
     if (widget.isSaved != old.isSaved) _ctrl.forward(from: 0);
   }
 

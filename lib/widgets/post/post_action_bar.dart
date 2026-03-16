@@ -1,5 +1,3 @@
-// lib/widgets/post/post_action_bar.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,8 +6,6 @@ import '../../utils/app_colors.dart';
 import 'like_button.dart';
 import 'save_button.dart';
 
-/// Row below the image — black icons on white background:
-///   ♡  💬  ⬆   ···   🔖
 class PostActionBar extends StatelessWidget {
   final PostModel post;
   final VoidCallback onLike;

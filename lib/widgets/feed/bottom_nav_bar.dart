@@ -1,10 +1,6 @@
-// lib/widgets/feed/bottom_nav_bar.dart
-
 import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 
-/// Latest Instagram bottom nav (5 items):
-///   Home · Reels · Send (badge) · Search · Profile
 class InstagramBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -42,7 +38,6 @@ class InstagramBottomNavBar extends StatelessWidget {
             isSelected: currentIndex == 1,
             onTap: () => onTap(1),
           ),
-          // Send with optional badge
           _BadgedNavItem(
             icon: Icons.send,
             outlinedIcon: Icons.send_outlined,
@@ -56,7 +51,6 @@ class InstagramBottomNavBar extends StatelessWidget {
             isSelected: currentIndex == 3,
             onTap: () => onTap(3),
           ),
-          // Profile avatar
           _ProfileNavItem(
             avatarUrl: profileAvatarUrl,
             isSelected: currentIndex == 4,

@@ -1,7 +1,3 @@
-// lib/models/user_model.dart
-
-/// Represents a single Instagram user.
-/// Immutable — all fields are final, constructor is const.
 class UserModel {
   final String id;
   final String username;

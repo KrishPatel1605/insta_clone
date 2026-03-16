@@ -1,9 +1,6 @@
-// lib/widgets/post/like_button.dart
-
 import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 
-/// Heart icon that plays a scale burst animation when [isLiked] flips to true.
 class LikeButton extends StatefulWidget {
   final bool isLiked;
   final VoidCallback onTap;
@@ -41,7 +38,6 @@ class _LikeButtonState extends State<LikeButton>
   @override
   void didUpdateWidget(LikeButton old) {
     super.didUpdateWidget(old);
-    // Only animate when transitioning from unliked → liked
     if (widget.isLiked && !old.isLiked) _ctrl.forward(from: 0);
   }
 

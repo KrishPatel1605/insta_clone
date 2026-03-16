@@ -1,11 +1,8 @@
-// lib/widgets/story/stories_tray.dart
-
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/story_model.dart';
 import '../../utils/app_colors.dart';
 
-/// Horizontal scrollable row of story bubbles.
 class StoriesTray extends StatelessWidget {
   final List<StoryModel> stories;
 
@@ -18,7 +15,6 @@ class StoriesTray extends StatelessWidget {
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        // +1 for the "Your story" item prepended at index 0
         itemCount: stories.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) return const YourStoryItem();
@@ -29,7 +25,6 @@ class StoriesTray extends StatelessWidget {
   }
 }
 
-/// The first item: the logged-in user's own story bubble with a "+" badge.
 class YourStoryItem extends StatelessWidget {
   const YourStoryItem({super.key});
 
@@ -80,7 +75,6 @@ class YourStoryItem extends StatelessWidget {
   }
 }
 
-/// A single story bubble for another user.
 class StoryItem extends StatelessWidget {
   final StoryModel story;
 
@@ -93,7 +87,6 @@ class StoryItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       child: Column(children: [
-        // Gradient ring (unseen) or grey ring (seen)
         Container(
           width: 60, height: 60,
           padding: const EdgeInsets.all(2),

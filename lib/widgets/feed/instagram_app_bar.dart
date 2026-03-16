@@ -1,13 +1,5 @@
-// lib/widgets/feed/instagram_app_bar.dart
-
 import 'package:flutter/material.dart';
 
-/// Instagram home app bar (2025 light mode):
-///   [+]   Instagram   ♡
-///
-/// Left  : add/new-post icon
-/// Center: bold "Instagram" wordmark (not script — plain bold sans)
-/// Right : heart notifications
 class InstagramAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onNewPostTap;
   final VoidCallback onNotificationsTap;

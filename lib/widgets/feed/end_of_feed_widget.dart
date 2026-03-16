@@ -1,9 +1,6 @@
-// lib/widgets/feed/end_of_feed_widget.dart
-
 import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 
-/// "You're all caught up" banner shown at the bottom of the feed.
 class EndOfFeedWidget extends StatelessWidget {
   const EndOfFeedWidget({super.key});
 

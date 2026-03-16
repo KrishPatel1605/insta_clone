@@ -1,12 +1,6 @@
-// lib/models/post_model.dart
 
 import 'user_model.dart';
 
-/// Represents a single feed post.
-///
-/// [isLiked] and [isSaved] are the only non-final fields because
-/// they change via user interaction and must survive copyWith.
-/// All other data is immutable after construction.
 class PostModel {
   final String id;
   final UserModel user;

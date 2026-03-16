@@ -1,19 +1,8 @@
-// lib/widgets/common/pinch_zoom_image.dart
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-/// A network image that supports pinch-to-zoom via an [OverlayEntry].
-///
-/// Gesture design:
-/// - [Listener] tracks raw pointer counts — guaranteed cleanup even when the
-///   parent scroll view steals the gesture and cancels [onScaleEnd].
-/// - Overlay is only inserted when scale > 1.05, so single-finger drags
-///   (reported by Flutter as scale == 1.0) never spawn a phantom overlay.
-/// - [onPinchStart] / [onPinchEnd] let the parent [PageView] freeze its
-///   scroll physics while a pinch is active.
 class PinchZoomImage extends StatefulWidget {
   final String imageUrl;
   final double aspectRatio;
@@ -41,8 +30,6 @@ class _PinchZoomImageState extends State<PinchZoomImage> {
   double _activeScale = 1.0;
   Offset _activeFocal = Offset.zero;
 
-  // ── Raw pointer tracking (safety net) ─────────────────────────────────────
-
   void _onPointerDown(PointerDownEvent _) => _activePointers++;
 
   void _onPointerUp(PointerUpEvent _) {
@@ -54,8 +41,6 @@ class _PinchZoomImageState extends State<PinchZoomImage> {
     _activePointers--;
     if (_activePointers <= 0) { _activePointers = 0; _triggerClose(); }
   }
-
-  // ── Scale gesture ──────────────────────────────────────────────────────────
 
   void _onScaleStart(ScaleStartDetails d) {
     _activeScale = 1.0;
@@ -71,8 +56,6 @@ class _PinchZoomImageState extends State<PinchZoomImage> {
   }
 
   void _onScaleEnd(ScaleEndDetails _) => _triggerClose();
-
-  // ── Overlay lifecycle ──────────────────────────────────────────────────────
 
   void _showOverlay() {
     if (_overlayVisible) return;
@@ -95,7 +78,6 @@ class _PinchZoomImageState extends State<PinchZoomImage> {
     Overlay.of(context).insert(_overlayEntry!);
   }
 
-  /// Idempotent — safe to call from both [_onScaleEnd] and the [Listener].
   void _triggerClose() {
     if (!_overlayVisible) return;
     _overlayVisible = false;
@@ -157,10 +139,6 @@ class _PinchZoomImageState extends State<PinchZoomImage> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Live overlay — rebuilt on every markNeedsBuild() call during the gesture
-// ─────────────────────────────────────────────────────────────────────────────
-
 class _ZoomOverlay extends StatelessWidget {
   final String imageUrl;
   final Offset origin;
@@ -206,10 +184,6 @@ class _ZoomOverlay extends StatelessWidget {
     ]);
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Spring-back overlay — animates scale → 1.0 then removes itself
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _SpringBackOverlay extends StatefulWidget {
   final String imageUrl;

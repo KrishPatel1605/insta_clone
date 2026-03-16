@@ -1,10 +1,7 @@
-// lib/widgets/feed/shimmer_feed.dart
-
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../utils/app_colors.dart';
 
-/// Full-screen shimmer matching the classic post card layout (1:1 image).
 class ShimmerFeed extends StatelessWidget {
   const ShimmerFeed({super.key});
 
@@ -57,17 +54,14 @@ class _StoriesShimmer extends StatelessWidget {
   }
 }
 
-/// Skeleton for one classic post card:
-///   header row  →  square image  →  action bar  →  likes  →  caption
 class _PostShimmer extends StatelessWidget {
   const _PostShimmer();
   @override
   Widget build(BuildContext context) {
-    final imageSize = MediaQuery.of(context).size.width; // square 1:1
+    final imageSize = MediaQuery.of(context).size.width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(children: [
@@ -85,9 +79,7 @@ class _PostShimmer extends StatelessWidget {
             ]),
           ]),
         ),
-        // Square image
         Container(width: double.infinity, height: imageSize, color: Colors.white),
-        // Action bar
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Row(children: [
@@ -100,12 +92,10 @@ class _PostShimmer extends StatelessWidget {
             Container(width: 24, height: 24, color: Colors.white),
           ]),
         ),
-        // Likes
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Container(width: 80, height: 11, color: Colors.white),
         ),
-        // Caption
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
           child: Container(width: 260, height: 11, color: Colors.white),
@@ -121,7 +111,6 @@ class _PostShimmer extends StatelessWidget {
   }
 }
 
-/// Pagination footer shimmer — one post skeleton.
 class ShimmerPaginationFooter extends StatelessWidget {
   const ShimmerPaginationFooter({super.key});
   @override

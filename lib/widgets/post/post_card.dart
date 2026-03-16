@@ -1,5 +1,3 @@
-// lib/widgets/post/post_card.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -12,15 +10,6 @@ import 'post_action_bar.dart';
 import 'post_header.dart';
 import 'post_image_area.dart';
 
-/// Classic Instagram post card — all on white, nothing overlaid on the image:
-///
-///   [header row]        ← PostHeader (avatar · username · ···)
-///   [square image]      ← PostImageArea (1:1, pinch-zoom, carousel)
-///   [action bar]        ← PostActionBar (♡ 💬 ⬆  🔖)
-///   52 likes
-///   username  caption…
-///   View all N comments
-///   2 HOURS AGO
 class PostCard extends StatefulWidget {
   final PostModel post;
   final VoidCallback onLike;
@@ -91,10 +80,8 @@ class _PostCardState extends State<PostCard>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Header
         PostHeader(post: post, onMoreTap: widget.onUnimplementedAction),
 
-        // 2. Image (with double-tap heart burst stacked above it)
         Stack(
           alignment: Alignment.center,
           children: [
@@ -117,7 +104,6 @@ class _PostCardState extends State<PostCard>
           ],
         ),
 
-        // 3. Action bar
         PostActionBar(
           post: post,
           onLike: widget.onLike,
@@ -125,7 +111,6 @@ class _PostCardState extends State<PostCard>
           onUnimplementedAction: widget.onUnimplementedAction,
         ),
 
-        // 4. Likes count
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
           child: Text(
@@ -134,7 +119,6 @@ class _PostCardState extends State<PostCard>
           ),
         ),
 
-        // 5. Username + caption inline
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
           child: RichText(
@@ -153,7 +137,6 @@ class _PostCardState extends State<PostCard>
           ),
         ),
 
-        // 6. "View all N comments" in grey
         if (post.commentCount > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 3, 12, 0),
@@ -163,7 +146,6 @@ class _PostCardState extends State<PostCard>
             ),
           ),
 
-        // 7. Timestamp
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 3, 12, 8),
           child: Text(

@@ -1,12 +1,6 @@
-// lib/services/post_repository.dart
-
 import '../models/post_model.dart';
 import '../models/story_model.dart';
 import '../models/user_model.dart';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Mock image/user data (Unsplash public CDN – no auth required)
-// ─────────────────────────────────────────────────────────────────────────────
 
 const _images = [
   'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
@@ -69,21 +63,12 @@ const _locations = [
   'New Zealand',            null,
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Repository interface — depend on this, not the concrete class
-// ─────────────────────────────────────────────────────────────────────────────
-
 abstract class IPostRepository {
   Future<List<PostModel>> fetchPosts({int page = 1, int pageSize = 10});
   Future<List<StoryModel>> fetchStories();
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Mock implementation — swap for RealPostRepository in production
-// ─────────────────────────────────────────────────────────────────────────────
-
 class PostRepository implements IPostRepository {
-  /// Monotonically increasing counter ensures unique IDs across pages.
   static int _postIdCounter = 0;
 
   UserModel _makeUser(int index) {
@@ -101,7 +86,6 @@ class PostRepository implements IPostRepository {
 
   PostModel _makePost(int seed) {
     _postIdCounter++;
-    // Every 3rd post is a carousel (2–4 images)
     final isCarousel = seed % 3 == 0;
     final imageCount = isCarousel ? (2 + seed % 3) : 1;
     final imageUrls = List.generate(
@@ -128,7 +112,6 @@ class PostRepository implements IPostRepository {
     int page = 1,
     int pageSize = 10,
   }) async {
-    // Simulate 1.5 s network latency so shimmer state is visible
     await Future.delayed(const Duration(milliseconds: 1500));
     final offset = (page - 1) * pageSize;
     return List.generate(pageSize, (i) => _makePost(offset + i));

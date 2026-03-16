@@ -1,5 +1,3 @@
-// lib/screens/home_feed_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,9 +40,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     super.dispose();
   }
 
-  // ── Infinite scroll ───────────────────────────────────────────────────────
-
-  void _onScroll() {
+   void _onScroll() {
     final state = ref.read(feedProvider);
     if (state.isLoadingMore || state.hasReachedEnd) return;
     final max = _scrollController.position.maxScrollExtent;
@@ -52,8 +48,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       ref.read(feedProvider.notifier).loadMore();
     }
   }
-
-  // ── Snackbar ──────────────────────────────────────────────────────────────
 
   void _showSnackbar() {
     _messenger?.clearSnackBars();
@@ -69,8 +63,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     ));
   }
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +110,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           parent: BouncingScrollPhysics(),
         ),
         slivers: [
-          // Stories tray
           SliverToBoxAdapter(
             child: storiesAsync.when(
               data: (stories) => Column(children: [
@@ -133,7 +124,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ),
           ),
 
-          // Post list
           SliverList(
             delegate: SliverChildBuilderDelegate(
               _buildItem,
@@ -151,7 +141,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     if (index < feedState.posts.length) {
       final post = feedState.posts[index];
       return Padding(
-        // Slight vertical gap between cards (no horizontal padding — full bleed)
         padding: const EdgeInsets.only(bottom: 2),
         child: PostCard(
           key: ValueKey(post.id),
@@ -168,8 +157,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return const SizedBox.shrink();
   }
 }
-
-// ── Error view ────────────────────────────────────────────────────────────
 
 class _ErrorView extends StatelessWidget {
   final VoidCallback onRetry;

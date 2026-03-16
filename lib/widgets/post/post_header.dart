@@ -1,5 +1,3 @@
-// lib/widgets/post/post_header.dart
-
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -7,7 +5,6 @@ import '../../models/post_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text_styles.dart';
 
-/// Row above the image:  [avatar]  username  ·  location?  ···
 class PostHeader extends StatelessWidget {
   final PostModel post;
   final VoidCallback onMoreTap;
@@ -35,8 +32,6 @@ class PostHeader extends StatelessWidget {
     );
   }
 }
-
-// ── Small circular avatar (32 px) with optional story gradient ring ────────
 
 class _Avatar extends StatelessWidget {
   final PostModel post;
@@ -84,8 +79,6 @@ class _Avatar extends StatelessWidget {
     );
   }
 }
-
-// ── Username + verified badge + optional location ─────────────────────────
 
 class _UsernameBlock extends StatelessWidget {
   final PostModel post;

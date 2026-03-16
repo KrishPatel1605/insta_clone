@@ -1,10 +1,6 @@
-// lib/utils/app_text_styles.dart
-
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// All text styles used across the feed.
-/// Every style is `const` so Flutter reuses the same object instance.
 class AppTextStyles {
   AppTextStyles._();
 

@@ -1,5 +1,3 @@
-// lib/widgets/post/post_image_area.dart
-
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -7,8 +5,6 @@ import '../../models/post_model.dart';
 import '../../utils/app_colors.dart';
 import '../common/pinch_zoom_image.dart';
 
-/// Square (1:1) image area — single photo or carousel PageView.
-/// No overlays. Header lives above this widget; actions below it.
 class PostImageArea extends StatefulWidget {
   final PostModel post;
   final VoidCallback onDoubleTap;
@@ -50,12 +46,12 @@ class _PostImageAreaState extends State<PostImageArea> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Square image (or carousel)
+
         Stack(
           alignment: Alignment.center,
           children: [
             _isCarousel ? _buildCarousel() : _buildSingleImage(),
-            // Slide counter badge  "1 / 3"
+
             if (_isCarousel)
               Positioned(
                 top: 12, right: 12,
@@ -66,7 +62,6 @@ class _PostImageAreaState extends State<PostImageArea> {
               ),
           ],
         ),
-        // Dot indicator — only for carousel, sits below image
         if (_isCarousel)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -121,8 +116,6 @@ class _PostImageAreaState extends State<PostImageArea> {
     );
   }
 }
-
-// ── "2 / 4" badge ─────────────────────────────────────────────────────────
 
 class _SlideBadge extends StatelessWidget {
   final int current;
