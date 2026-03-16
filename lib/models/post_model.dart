@@ -1,5 +1,12 @@
 // lib/models/post_model.dart
 
+import 'user_model.dart';
+
+/// Represents a single feed post.
+///
+/// [isLiked] and [isSaved] are the only non-final fields because
+/// they change via user interaction and must survive copyWith.
+/// All other data is immutable after construction.
 class PostModel {
   final String id;
   final UserModel user;
@@ -43,34 +50,4 @@ class PostModel {
       isSaved: isSaved ?? this.isSaved,
     );
   }
-}
-
-class UserModel {
-  final String id;
-  final String username;
-  final String displayName;
-  final String avatarUrl;
-  final bool isVerified;
-  final bool hasStory;
-  final bool hasSeenStory;
-
-  const UserModel({
-    required this.id,
-    required this.username,
-    required this.displayName,
-    required this.avatarUrl,
-    this.isVerified = false,
-    this.hasStory = false,
-    this.hasSeenStory = false,
-  });
-}
-
-class StoryModel {
-  final String id;
-  final UserModel user;
-
-  const StoryModel({
-    required this.id,
-    required this.user,
-  });
 }

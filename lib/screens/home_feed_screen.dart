@@ -3,12 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/feed_provider.dart';
-import '../../utils/constants.dart';
-import '../../widgets/instagram_app_bar.dart';
-import '../../widgets/post_card.dart';
-import '../../widgets/shimmer_feed.dart';
-import '../../widgets/stories_tray.dart';
+import '../providers/feed_provider.dart';
+import '../utils/app_colors.dart';
+import '../widgets/feed/bottom_nav_bar.dart';
+import '../widgets/feed/end_of_feed_widget.dart';
+import '../widgets/feed/instagram_app_bar.dart';
+import '../widgets/feed/shimmer_feed.dart';
+import '../widgets/post/post_card.dart';
+import '../widgets/story/stories_tray.dart';
 
 class HomeFeedScreen extends ConsumerStatefulWidget {
   const HomeFeedScreen({super.key});
@@ -19,8 +21,8 @@ class HomeFeedScreen extends ConsumerStatefulWidget {
 
 class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   final _scrollController = ScrollController();
-  // Tracks the post whose snackbar is shown (to avoid stacking)
   ScaffoldMessengerState? _messenger;
+  int _navIndex = 0;
 
   @override
   void initState() {
@@ -40,39 +42,32 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     super.dispose();
   }
 
-  // ── Infinite scroll trigger ───────────────────────────────────────────────
+  // ── Infinite scroll ───────────────────────────────────────────────────────
 
   void _onScroll() {
-    final feedState = ref.read(feedProvider);
-    if (feedState.isLoadingMore || feedState.hasReachedEnd) return;
-
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final current = _scrollController.offset;
-
-    // Trigger when 2 posts (~800 px) from the bottom
-    if (current >= maxScroll - 800) {
+    final state = ref.read(feedProvider);
+    if (state.isLoadingMore || state.hasReachedEnd) return;
+    final max = _scrollController.position.maxScrollExtent;
+    if (_scrollController.offset >= max - 800) {
       ref.read(feedProvider.notifier).loadMore();
     }
   }
 
-  // ── Snackbar for unimplemented actions ────────────────────────────────────
+  // ── Snackbar ──────────────────────────────────────────────────────────────
 
-  void _showUnimplementedSnackbar() {
+  void _showSnackbar() {
     _messenger?.clearSnackBars();
-    _messenger?.showSnackBar(
-      SnackBar(
-        content: const Text(
-          'This feature is not available in the demo.',
-          style: TextStyle(color: Colors.white, fontSize: 13),
-        ),
-        backgroundColor: const Color(0xFF262626),
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    _messenger?.showSnackBar(SnackBar(
+      content: const Text(
+        'This feature is not available in the demo.',
+        style: TextStyle(color: Colors.white, fontSize: 13),
       ),
-    );
+      backgroundColor: AppColors.snackbarBg,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      duration: const Duration(seconds: 3),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    ));
   }
 
   // ── Build ─────────────────────────────────────────────────────────────────
@@ -82,10 +77,23 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: InstagramAppBar(
-        onNotificationsTap: _showUnimplementedSnackbar,
-        onMessagesTap: _showUnimplementedSnackbar,
+        onNewPostTap: _showSnackbar,
+        onNotificationsTap: _showSnackbar,
       ),
       body: _buildBody(),
+      bottomNavigationBar: InstagramBottomNavBar(
+        currentIndex: _navIndex,
+        messageCount: 3,
+        profileAvatarUrl:
+            'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+        onTap: (i) {
+          if (i != 0) {
+            _showSnackbar();
+          } else {
+            setState(() => _navIndex = i);
+          }
+        },
+      ),
     );
   }
 
@@ -93,28 +101,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     final feedState = ref.watch(feedProvider);
     final storiesAsync = ref.watch(storiesProvider);
 
-    // Initial loading — full shimmer
-    if (feedState.isLoadingInitial) {
-      return const ShimmerFeed();
-    }
+    if (feedState.isLoadingInitial) return const ShimmerFeed();
 
-    // Error state
     if (feedState.error != null && feedState.posts.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
-            const SizedBox(height: 12),
-            const Text('Something went wrong.',
-                style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => ref.read(feedProvider.notifier).refresh(),
-              child: const Text('Try again'),
-            ),
-          ],
-        ),
+      return _ErrorView(
+        onRetry: () => ref.read(feedProvider.notifier).refresh(),
       );
     }
 
@@ -130,13 +121,14 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           // Stories tray
           SliverToBoxAdapter(
             child: storiesAsync.when(
-              data: (stories) => Column(
-                children: [
-                  StoriesTray(stories: stories),
-                  const Divider(height: 1, color: AppColors.divider),
-                ],
+              data: (stories) => Column(children: [
+                StoriesTray(stories: stories),
+                const Divider(height: 1, color: AppColors.divider),
+              ]),
+              loading: () => const SizedBox(
+                height: 100,
+                child: ColoredBox(color: Colors.white),
               ),
-              loading: () => _buildStoriesShimmerSliver(),
               error: (_, __) => const SizedBox.shrink(),
             ),
           ),
@@ -144,36 +136,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           // Post list
           SliverList(
             delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                if (index < feedState.posts.length) {
-                  final post = feedState.posts[index];
-                  return Column(
-                    children: [
-                      PostCard(
-                        key: ValueKey(post.id),
-                        post: post,
-                        onLike: () =>
-                            ref.read(feedProvider.notifier).toggleLike(post.id),
-                        onSave: () =>
-                            ref.read(feedProvider.notifier).toggleSave(post.id),
-                        onUnimplementedAction: _showUnimplementedSnackbar,
-                      ),
-                      const Divider(height: 1, color: AppColors.divider),
-                    ],
-                  );
-                }
-
-                // Pagination footer
-                if (feedState.isLoadingMore) {
-                  return const ShimmerPaginationFooter();
-                }
-
-                if (feedState.hasReachedEnd) {
-                  return const _EndOfFeedWidget();
-                }
-
-                return const SizedBox.shrink();
-              },
+              _buildItem,
               childCount: feedState.posts.length + 1,
             ),
           ),
@@ -182,52 +145,48 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     );
   }
 
-  Widget _buildStoriesShimmerSliver() {
-    // Simple placeholder while stories load
-    return Container(
-      height: 104,
-      color: Colors.white,
-    );
+  Widget? _buildItem(BuildContext context, int index) {
+    final feedState = ref.read(feedProvider);
+
+    if (index < feedState.posts.length) {
+      final post = feedState.posts[index];
+      return Padding(
+        // Slight vertical gap between cards (no horizontal padding — full bleed)
+        padding: const EdgeInsets.only(bottom: 2),
+        child: PostCard(
+          key: ValueKey(post.id),
+          post: post,
+          onLike: () => ref.read(feedProvider.notifier).toggleLike(post.id),
+          onSave: () => ref.read(feedProvider.notifier).toggleSave(post.id),
+          onUnimplementedAction: _showSnackbar,
+        ),
+      );
+    }
+
+    if (feedState.isLoadingMore) return const ShimmerPaginationFooter();
+    if (feedState.hasReachedEnd)  return const EndOfFeedWidget();
+    return const SizedBox.shrink();
   }
 }
 
-// ---------------------------------------------------------------------------
-// End-of-feed "You're all caught up" widget
-// ---------------------------------------------------------------------------
+// ── Error view ────────────────────────────────────────────────────────────
 
-class _EndOfFeedWidget extends StatelessWidget {
-  const _EndOfFeedWidget();
+class _ErrorView extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _ErrorView({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
+    return Center(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.divider, width: 1.5),
-            ),
-            child: const Icon(Icons.check, size: 32, color: AppColors.textSecondary),
-          ),
+          const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
           const SizedBox(height: 12),
-          const Text(
-            "You're all caught up",
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            "You've seen all new posts from the past 3 days.",
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            textAlign: TextAlign.center,
-          ),
+          const Text('Something went wrong.',
+              style: TextStyle(color: Colors.grey)),
+          const SizedBox(height: 8),
+          TextButton(onPressed: onRetry, child: const Text('Try again')),
         ],
       ),
     );

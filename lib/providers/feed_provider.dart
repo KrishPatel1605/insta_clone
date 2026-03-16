@@ -2,27 +2,28 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/post_model.dart';
+import '../models/story_model.dart';
 import '../services/post_repository.dart';
 
-// ---------------------------------------------------------------------------
-// Repository provider (singleton)
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Repository provider  (singleton for the app lifetime)
+// ─────────────────────────────────────────────────────────────────────────────
 
 final postRepositoryProvider = Provider<IPostRepository>(
   (_) => PostRepository(),
 );
 
-// ---------------------------------------------------------------------------
-// Stories provider
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Stories provider  (FutureProvider — auto-manages loading/data/error)
+// ─────────────────────────────────────────────────────────────────────────────
 
 final storiesProvider = FutureProvider<List<StoryModel>>((ref) {
   return ref.read(postRepositoryProvider).fetchStories();
 });
 
-// ---------------------------------------------------------------------------
-// Feed state
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Feed state  (immutable value object — never mutate directly)
+// ─────────────────────────────────────────────────────────────────────────────
 
 class FeedState {
   final List<PostModel> posts;
@@ -60,64 +61,47 @@ class FeedState {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Feed notifier  (Riverpod v2: Notifier<T>)
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Feed notifier  (Riverpod v2 Notifier<T>)
+// ─────────────────────────────────────────────────────────────────────────────
 
 class FeedNotifier extends Notifier<FeedState> {
   static const _pageSize = 10;
 
-  IPostRepository get _repository => ref.read(postRepositoryProvider);
+  IPostRepository get _repo => ref.read(postRepositoryProvider);
 
   @override
   FeedState build() {
+    // Defer first load until after build() returns — can't set state inside build()
     Future.microtask(_loadInitial);
     return const FeedState();
   }
 
   Future<void> _loadInitial() async {
     try {
-      final posts =
-          await _repository.fetchPosts(page: 1, pageSize: _pageSize);
+      final posts = await _repo.fetchPosts(page: 1, pageSize: _pageSize);
       state = state.copyWith(
         posts: posts,
         isLoadingInitial: false,
         currentPage: 1,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingInitial: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoadingInitial: false, error: e.toString());
     }
   }
 
   Future<void> loadMore() async {
     if (state.isLoadingMore || state.hasReachedEnd) return;
-
     state = state.copyWith(isLoadingMore: true);
-
     try {
       final nextPage = state.currentPage + 1;
-      final newPosts = await _repository.fetchPosts(
-        page: nextPage,
-        pageSize: _pageSize,
-      );
+      final newPosts = await _repo.fetchPosts(page: nextPage, pageSize: _pageSize);
 
-      // For demo purposes, stop after page 5 (50 posts)
-      if (nextPage >= 5) {
-        state = state.copyWith(
-          posts: [...state.posts, ...newPosts],
-          isLoadingMore: false,
-          hasReachedEnd: true,
-          currentPage: nextPage,
-        );
-        return;
-      }
-
+      // Stop after page 5 (50 posts) for demo purposes
       state = state.copyWith(
         posts: [...state.posts, ...newPosts],
         isLoadingMore: false,
+        hasReachedEnd: nextPage >= 5,
         currentPage: nextPage,
       );
     } catch (e) {
@@ -153,9 +137,9 @@ class FeedNotifier extends Notifier<FeedState> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Provider exposure  (NotifierProvider for Riverpod v2)
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Public provider
+// ─────────────────────────────────────────────────────────────────────────────
 
 final feedProvider = NotifierProvider<FeedNotifier, FeedState>(
   FeedNotifier.new,

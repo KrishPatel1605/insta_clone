@@ -1,11 +1,13 @@
 // lib/services/post_repository.dart
 
-import 'dart:async';
-import '../../models/post_model.dart';
+import '../models/post_model.dart';
+import '../models/story_model.dart';
+import '../models/user_model.dart';
 
-// ---------------------------------------------------------------------------
-// High-quality public image URLs (Unsplash – no auth required)
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Mock image/user data (Unsplash public CDN – no auth required)
+// ─────────────────────────────────────────────────────────────────────────────
+
 const _images = [
   'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
   'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800',
@@ -41,25 +43,13 @@ const _avatars = [
 ];
 
 const _usernames = [
-  'adventure_soul',
-  'nature_vibes',
-  'wanderlust_ai',
-  'peak_explorer',
-  'coastal_dreams',
-  'urban_tales',
-  'forest_echoes',
-  'sunrise_chaser',
+  'adventure_soul', 'nature_vibes', 'wanderlust_ai', 'peak_explorer',
+  'coastal_dreams', 'urban_tales',  'forest_echoes', 'sunrise_chaser',
 ];
 
 const _displayNames = [
-  'Aria Thompson',
-  'Marco Silva',
-  'Luna Park',
-  'Jake Rivers',
-  'Sofia Chen',
-  'Ethan Moore',
-  'Isla Grant',
-  'Noah Kim',
+  'Aria Thompson', 'Marco Silva', 'Luna Park',   'Jake Rivers',
+  'Sofia Chen',   'Ethan Moore', 'Isla Grant',  'Noah Kim',
 ];
 
 const _captions = [
@@ -74,26 +64,26 @@ const _captions = [
 ];
 
 const _locations = [
-  'Swiss Alps, Switzerland',
-  'Santorini, Greece',
-  'Bali, Indonesia',
-  'Patagonia, Argentina',
-  null,
-  'Iceland',
-  'New Zealand',
-  null,
+  'Swiss Alps, Switzerland', 'Santorini, Greece', 'Bali, Indonesia',
+  'Patagonia, Argentina',   null,                 'Iceland',
+  'New Zealand',            null,
 ];
 
-// ---------------------------------------------------------------------------
-// Repository
-// ---------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Repository interface — depend on this, not the concrete class
+// ─────────────────────────────────────────────────────────────────────────────
 
 abstract class IPostRepository {
   Future<List<PostModel>> fetchPosts({int page = 1, int pageSize = 10});
   Future<List<StoryModel>> fetchStories();
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Mock implementation — swap for RealPostRepository in production
+// ─────────────────────────────────────────────────────────────────────────────
+
 class PostRepository implements IPostRepository {
+  /// Monotonically increasing counter ensures unique IDs across pages.
   static int _postIdCounter = 0;
 
   UserModel _makeUser(int index) {
@@ -111,7 +101,8 @@ class PostRepository implements IPostRepository {
 
   PostModel _makePost(int seed) {
     _postIdCounter++;
-    final isCarousel = seed % 3 == 0; // every 3rd post is a carousel
+    // Every 3rd post is a carousel (2–4 images)
+    final isCarousel = seed % 3 == 0;
     final imageCount = isCarousel ? (2 + seed % 3) : 1;
     final imageUrls = List.generate(
       imageCount,
@@ -137,14 +128,10 @@ class PostRepository implements IPostRepository {
     int page = 1,
     int pageSize = 10,
   }) async {
-    // Simulate network latency
+    // Simulate 1.5 s network latency so shimmer state is visible
     await Future.delayed(const Duration(milliseconds: 1500));
-
     final offset = (page - 1) * pageSize;
-    return List.generate(
-      pageSize,
-      (i) => _makePost(offset + i),
-    );
+    return List.generate(pageSize, (i) => _makePost(offset + i));
   }
 
   @override
@@ -152,10 +139,7 @@ class PostRepository implements IPostRepository {
     await Future.delayed(const Duration(milliseconds: 800));
     return List.generate(
       12,
-      (i) => StoryModel(
-        id: 'story_$i',
-        user: _makeUser(i),
-      ),
+      (i) => StoryModel(id: 'story_$i', user: _makeUser(i)),
     );
   }
 }

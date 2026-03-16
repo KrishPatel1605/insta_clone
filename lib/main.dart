@@ -8,16 +8,16 @@ import 'screens/home_feed_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Lock to portrait for closer Instagram parity
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ),
-  );
+
+  // Lock to portrait — pinch-zoom origin coordinates become stale on rotation
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  // Transparent status bar with dark icons (matches Instagram on white bg)
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
+
   runApp(const ProviderScope(child: InstagramApp()));
 }
 
@@ -36,7 +36,7 @@ class InstagramApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: 'sans-serif',
+        // Remove all ink splash/highlight effects globally
         splashColor: Colors.transparent,
         highlightColor: Colors.transparent,
       ),
